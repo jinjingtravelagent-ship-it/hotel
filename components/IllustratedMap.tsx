@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useCallback, useRef, useMemo } from 'react'
+import { useState, useCallback, useRef, useMemo, useEffect } from 'react'
 import Image from 'next/image'
 import { GoogleMap, useJsApiLoader, OverlayView } from '@react-google-maps/api'
 import { MockHotel, CATEGORY_CONFIG, SHAPE_CLIP } from './mock-data'
@@ -94,14 +94,18 @@ export default function IllustratedMap({ allHotels, recommendedHotels, onPinClic
 
   const onMapLoad = useCallback((map: google.maps.Map) => {
     mapRef.current = map
-    // Fit map to show all hotel pins
+  }, [])
+
+  // Re-fit bounds whenever hotels change (new city loaded or scout results update)
+  useEffect(() => {
+    if (!mapRef.current) return
     const hotelsWithCoords = allHotels.filter(h => h.lat && h.lng)
     if (hotelsWithCoords.length > 0) {
-      const bounds = new google.maps.LatLngBounds()
+      const bounds = new window.google.maps.LatLngBounds()
       hotelsWithCoords.forEach(h => {
         if (h.lat && h.lng) bounds.extend({ lat: h.lat, lng: h.lng })
       })
-      if (!bounds.isEmpty()) map.fitBounds(bounds, 60)
+      if (!bounds.isEmpty()) mapRef.current.fitBounds(bounds, 60)
     }
   }, [allHotels])
 

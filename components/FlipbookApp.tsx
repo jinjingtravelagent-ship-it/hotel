@@ -5,6 +5,7 @@ import BookCover from './BookCover'
 import BookOpen from './BookOpen'
 import HotelFlipbook from './HotelFlipbook'
 import { MockHotel, MOCK_HOTELS } from './mock-data'
+import type { ScoutResponse } from '@/types'
 
 export type AppScreen = 'cover' | 'map' | 'map-results' | 'flipbook'
 
@@ -66,11 +67,49 @@ export default function FlipbookApp() {
       })
       const data = await res.json()
       const hotels: MockHotel[] = Array.isArray(data) && data.length > 0 ? data : state.allHotels
-      const recommended = [...hotels].sort((a, b) => b.stars - a.stars).slice(0, 5)
+      const recommended = await scoutRank(hotels)
       setState(s => ({ ...s, allHotels: hotels, recommendedHotels: recommended, isLoading: false }))
     } catch {
-      const recommended = [...state.allHotels].sort((a, b) => b.stars - a.stars).slice(0, 5)
+      const recommended = await scoutRank(state.allHotels)
       setState(s => ({ ...s, recommendedHotels: recommended, isLoading: false }))
+    }
+
+    async function scoutRank(hotels: MockHotel[]): Promise<MockHotel[]> {
+      try {
+        const scoutRes = await fetch('/api/scout', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            vibeQuery: state.vibeQuery,
+            destination: state.city,
+            tasteFilters: state.tasteFilters,
+            hotels: hotels.map(h => ({
+              placeId: h.placeId,
+              name: h.name,
+              description: h.description,
+              category: h.category,
+              stars: h.stars,
+              googleRating: h.googleRating,
+            })),
+          }),
+        })
+        const scouted: ScoutResponse = await scoutRes.json()
+        const scoreMap = new Map(scouted.results.map(s => [s.placeId, s]))
+        const storyMap = new Map(scouted.topStories.map(s => [s.placeId, s]))
+        return [...hotels]
+          .map(h => {
+            const scout = scoreMap.get(h.placeId)
+            const story = storyMap.get(h.placeId)
+            return {
+              ...h,
+              ...(scout ? { matchScore: scout.matchScore, matchReason: scout.matchReason } : {}),
+              ...(story ? { vibe: { crowd: story.crowd, timing: story.timing, warnings: story.warnings, verdict: story.verdict } } : {}),
+            }
+          })
+          .sort((a, b) => (b.matchScore ?? 0) - (a.matchScore ?? 0))
+      } catch {
+        return [...hotels].sort((a, b) => b.stars - a.stars)
+      }
     }
   }
 

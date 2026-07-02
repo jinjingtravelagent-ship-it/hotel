@@ -167,12 +167,30 @@ export default function HotelRankingList({
                   </span>
                 </div>
 
-                {/* Price range */}
-                <div style={{ fontFamily: "'Caveat', cursive", fontSize: 12, color: 'rgba(42,63,53,0.6)', fontWeight: 700, marginBottom: 2 }}>
-                  ${minPrice}–${maxPrice}/nt
+                {/* Price range + match score */}
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 2 }}>
+                  <span style={{ fontFamily: "'Caveat', cursive", fontSize: 12, color: 'rgba(42,63,53,0.6)', fontWeight: 700 }}>
+                    ${minPrice}–${maxPrice}/nt
+                  </span>
+                  {typeof hotel.matchScore === 'number' && (
+                    <span
+                      style={{
+                        fontFamily: "'Space Mono', monospace",
+                        fontSize: 10,
+                        fontWeight: 700,
+                        color: '#2A3F35',
+                        background: cfg.bg,
+                        border: `1px solid ${cfg.color}`,
+                        borderRadius: 20,
+                        padding: '1px 8px',
+                      }}
+                    >
+                      {hotel.matchScore}% match
+                    </span>
+                  )}
                 </div>
 
-                {/* Description */}
+                {/* GPT match reason, falls back to static description */}
                 <p
                   style={{
                     fontFamily: "'Nunito', sans-serif",
@@ -182,7 +200,7 @@ export default function HotelRankingList({
                     margin: 0,
                   }}
                 >
-                  {hotel.description}
+                  {hotel.matchReason || hotel.description}
                 </p>
 
                 {/* Read Story button */}

@@ -1,4 +1,4 @@
-import type { HotelPlace, VibeResult } from '@/types'
+import type { HotelPlace, VibeResult, ScoutRequest, ScoutResponse, HotelStory } from '@/types'
 
 export const MOCK_PLACES: HotelPlace[] = [
   {
@@ -53,6 +53,29 @@ export const MOCK_XHS_DIARIES: string[] = [
   '位置在老城区，走路就能到夜市。We got slightly lost on the way back every night and I consider this a feature, not a bug.',
   'Check-in时前台问我们是否有饮食限制，然后第二天早餐桌上就出现了我们提到的东西。这种细节让人印象深刻。The kind of hospitality that is earned not purchased.',
 ]
+
+export function mockScoutResult(hotels: ScoutRequest['hotels']): ScoutResponse {
+  const results = hotels
+    .map((h) => ({
+      placeId: h.placeId,
+      matchScore: Math.round(Math.min(100, Math.max(40, h.googleRating * 18 + h.stars * 4))),
+      matchReason: `Rated ${h.googleRating}★ on Google — a solid ${h.category} pick while we wait for a live GPT ranking.`,
+    }))
+    .sort((a, b) => b.matchScore - a.matchScore)
+
+  const topStories: HotelStory[] = results.slice(0, 3).map((r) => {
+    const h = hotels.find((x) => x.placeId === r.placeId)!
+    return {
+      placeId: r.placeId,
+      crowd: `Draws travelers who care about ${h.category} details — expect a mixed, design-aware crowd rather than a package-tour scene.`,
+      timing: `Book a few weeks out for the best rate; this is a mock story shown because OPENAI_API_KEY is not set.`,
+      warnings: `This is placeholder copy — connect OPENAI_API_KEY to get a real, personalized vibe report.`,
+      verdict: ['Mock data', 'Add API key', 'For real report'],
+    }
+  })
+
+  return { results, topStories }
+}
 
 export const MOCK_VIBE_RESULT: VibeResult = {
   crowd:

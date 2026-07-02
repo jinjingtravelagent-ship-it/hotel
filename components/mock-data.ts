@@ -56,6 +56,7 @@ export interface MockHotel {
   prices: MockHotelPrice[]
   lat?: number
   lng?: number
+  matchScore?: number
 }
 
 export const MOCK_HOTELS: MockHotel[] = [

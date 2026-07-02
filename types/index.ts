@@ -46,6 +46,32 @@ export type VibePhase =
   | 'complete'
   | 'error'
 
+export interface ScoutedHotel {
+  placeId: string
+  matchScore: number      // 0–100
+  matchReason: string     // 1-sentence "why this matches"
+}
+
+export interface HotelStory {
+  placeId: string
+  crowd: string
+  timing: string
+  warnings: string
+  verdict: [string, string, string]
+}
+
+export interface ScoutResponse {
+  results: ScoutedHotel[]
+  topStories: HotelStory[]  // full story template, generated for the top 3 matches only
+}
+
+export interface ScoutRequest {
+  vibeQuery: string
+  destination: string
+  tasteFilters: string[]
+  hotels: { placeId: string; name: string; description: string; category: string; stars: number; googleRating: number }[]
+}
+
 export interface Bookmark {
   placeId: string
   name: string
